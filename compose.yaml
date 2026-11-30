@@ -1,5 +1,19 @@
 name: futebol
 
+# Configuração comum ao web e ao migrate (mesma imagem, mesma segurança)
+x-app: &app
+  build: ./app
+  image: ${WEB_IMAGE:-futebol:dev}
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://futebol:${POSTGRES_PASSWORD}@db:5432/futebol
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
 services:
   db:
     image: postgres:17@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c
@@ -16,22 +30,24 @@ services:
       retries: 10
     # sem "ports": a BD só é acessível dentro da rede do compose
 
-  web:
-    build: ./app
-    image: ${WEB_IMAGE:-futebol:dev}
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql+psycopg://futebol:${POSTGRES_PASSWORD}@db:5432/futebol
+  # Corre as migrações (Alembic) e termina. O web só arranca se isto correr bem.
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
     depends_on:
       db:
         condition: service_healthy
-    read_only: true
-    tmpfs:
-      - /tmp
-    cap_drop: [ALL]
-    security_opt:
-      - no-new-privileges:true
+    healthcheck:
+      disable: true # o HEALTHCHECK da imagem testa o uvicorn, que aqui não corre
+    restart: "no"
 
+  web:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   nginx:
     image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
@@ -52,7 +68,6 @@ services:
     security_opt:
       - no-new-privileges:true
 
-
 networks:
   default:
     ipam:
@@ -61,4 +76,3 @@ networks:
 
 volumes:
   pgdata:
-

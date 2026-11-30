@@ -53,6 +53,11 @@ WORKDIR /app
 # Só o .venv vem do builder (fica do root: a app não o pode alterar)
 COPY --from=builder /app/.venv /app/.venv
 
+# Migrações da BD (Alembic): usadas pelo serviço/Job "migrate", não pela app web.
+# Também ficam do root: só leitura para o utilizador 10001.
+COPY --from=builder /app/alembic.ini /app/alembic.ini
+COPY --from=builder /app/migrations /app/migrations
+
 USER 10001:10001
 
 EXPOSE 8000

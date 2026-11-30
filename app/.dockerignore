@@ -1,7 +1,7 @@
 # Ambientes e caches locais (a imagem cria o seu próprio .venv)
 .venv/
-__pycache__/
-*.pyc
+**/__pycache__/
+**/*.pyc
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
