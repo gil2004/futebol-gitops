@@ -4,9 +4,9 @@ name: futebol
 x-app: &app
   build: ./app
   image: ${WEB_IMAGE:-futebol:dev}
-  env_file: .env
   environment:
     DATABASE_URL: postgresql+psycopg://futebol:${POSTGRES_PASSWORD}@db:5432/futebol
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
   read_only: true
   tmpfs:
     - /tmp
