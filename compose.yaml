@@ -4,7 +4,7 @@ name: futebol
 x-app: &app
   build: ./app
   image: ${WEB_IMAGE:-futebol:dev}
-  environment:
+  environment: &app-env
     DATABASE_URL: postgresql+psycopg://futebol:${POSTGRES_PASSWORD}@db:5432/futebol
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
   read_only: true
@@ -40,6 +40,26 @@ services:
     healthcheck:
       disable: true # o HEALTHCHECK da imagem testa o uvicorn, que aqui não corre
     restart: "no"
+
+  # Vai buscar os dados à API e grava-os na BD, depois termina.
+  # Não arranca com "up": corre-se à mão com "docker compose run --rm worker"
+  # (e na fase 4 será um CronJob do Kubernetes).
+  worker:
+    <<: *app
+    command: ["python", "-m", "futebol.worker"]
+    environment:
+      <<: *app-env
+      # Só o worker recebe o token (menor privilégio). Se estiver vazio,
+      # o próprio worker recusa arrancar (validação no WorkerSettings).
+      FOOTBALL_DATA_TOKEN: ${FOOTBALL_DATA_TOKEN}
+      COMPETITIONS: ${COMPETITIONS:-PPL}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    restart: "no"
+    profiles: ["worker"]
 
   web:
     <<: *app

@@ -21,6 +21,7 @@ dev = [
     "ruff>=0.17.6",
     "mypy>=1.11",
     "httpx2",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [build-system]
