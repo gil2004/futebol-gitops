@@ -160,6 +160,19 @@ jobs:
             --cacert nginx/certs/localhost.pem \
             https://localhost/healthz
 
+      - name: HTTPS responde no /readyz (app liga à BD)
+        run: |
+          curl --fail --silent --show-error \
+            --cacert nginx/certs/localhost.pem \
+            https://localhost/readyz
+
+      - name: Migrações aplicadas na BD
+        run: |
+          docker compose ps -a migrate
+          docker compose exec -T db \
+            psql -U futebol -d futebol -tAc "SELECT version_num FROM alembic_version" \
+            | grep -E '^[0-9a-f]{12}$'
+
       - name: HTTP redireciona para HTTPS
         run: |
           curl --silent --head http://localhost | grep -q "301"
