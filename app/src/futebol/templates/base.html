@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Primeira Liga{% endblock %} · futebol-gitops</title>
+  <link rel="stylesheet" href="/static/pico.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul><li><strong>⚽ Primeira Liga</strong></li></ul>
+      <ul>
+        <li><a href="/" {% if active == "jogos" %}aria-current="page"{% endif %}>Jogos</a></li>
+        <li><a href="/classificacao" {% if active == "classificacao" %}aria-current="page"{% endif %}>Classificação</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container">
+    <small class="muted">{{ atualizado }} · Dados: <a href="https://www.football-data.org">football-data.org</a></small>
+  </footer>
+</body>
+</html>

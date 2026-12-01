@@ -1,10 +1,11 @@
 """Ligação ao PostgreSQL (SQLAlchemy 2.0)."""
 
+from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, MetaData, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 
 from futebol.config import get_settings
 
@@ -43,3 +44,9 @@ def database_is_up() -> bool:
     except SQLAlchemyError:
         return False
     return True
+
+
+def get_session() -> Iterator[Session]:
+    """Uma sessão por pedido HTTP; fechada no fim (dependência do FastAPI)."""
+    with Session(get_engine()) as session:
+        yield session

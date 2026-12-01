@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Classificação{% endblock %}
+{% block content %}
+<h2>Classificação</h2>
+{% if tabela %}
+<div class="overflow-auto">
+  <table class="striped">
+    <thead>
+      <tr>
+        <th class="num">#</th><th>Equipa</th>
+        <th class="num" title="Jogos">J</th><th class="num" title="Vitórias">V</th>
+        <th class="num" title="Empates">E</th><th class="num" title="Derrotas">D</th>
+        <th class="num" title="Golos marcados e sofridos">Golos</th>
+        <th class="num" title="Diferença de golos">DG</th><th class="num">Pts</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in tabela %}
+      <tr>
+        <td class="num">{{ r.position }}</td>
+        <td>{{ r.team.short_name or r.team.name }}</td>
+        <td class="num">{{ r.played_games }}</td>
+        <td class="num">{{ r.won }}</td>
+        <td class="num">{{ r.draw }}</td>
+        <td class="num">{{ r.lost }}</td>
+        <td class="num">{{ r.goals_for }}:{{ r.goals_against }}</td>
+        <td class="num">{{ "%+d" | format(r.goal_difference) }}</td>
+        <td class="num"><strong>{{ r.points }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">A classificação ainda não está disponível.</p>
+{% endif %}
+{% endblock %}

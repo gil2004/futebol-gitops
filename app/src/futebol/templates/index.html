@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Jogos{% endblock %}
+{% block content %}
+<section>
+  <h2>Últimos resultados</h2>
+  {% if resultados %}
+  <table>
+    <tbody>
+      {% for j in resultados %}
+      <tr>
+        <td class="muted">{{ j.utc_date | dia }}</td>
+        <td class="home">{{ j.home_team.short_name or j.home_team.name }}</td>
+        <td class="score">{{ j.home_score }} – {{ j.away_score }}</td>
+        <td>{{ j.away_team.short_name or j.away_team.name }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Ainda não há resultados.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Próximos jogos</h2>
+  {% if proximos %}
+  <table>
+    <tbody>
+      {% for j in proximos %}
+      <tr>
+        <td class="muted">
+          {{ j.utc_date | dia }}
+          {% if j.status == "TIMED" %}{{ j.utc_date | hora }}{% else %}· hora por marcar{% endif %}
+        </td>
+        <td class="home">{{ j.home_team.short_name or j.home_team.name }}</td>
+        <td class="score">–</td>
+        <td>{{ j.away_team.short_name or j.away_team.name }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Sem jogos marcados.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+/* Ajustes ao Pico.css. Sem estilos inline no HTML, para a CSP poder ser restrita. */
+.home { text-align: right; }
+.score { text-align: center; font-weight: bold; white-space: nowrap; width: 5rem; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.muted { color: var(--pico-muted-color); }

@@ -12,6 +12,7 @@ dependencies = [
     "pydantic-settings>=2.4",
     "prometheus-client>=0.20",
     "alembic>=1.20.1",
+    "tzdata>=2026.6",
 ]
 
 [dependency-groups]
@@ -30,6 +31,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+futebol = ["templates/*.html", "static/*.css"]
 
 [tool.ruff]
 line-length = 100
