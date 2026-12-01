@@ -180,6 +180,14 @@ jobs:
           curl -fsS --cacert nginx/certs/localhost.pem -o /dev/null https://localhost/static/pico.min.css
           curl -fsSI --cacert nginx/certs/localhost.pem https://localhost/ | grep -qi "content-security-policy"
 
+      - name: Métricas só acessíveis por dentro da rede
+        run: |
+          # De fora (pelo nginx): bloqueado
+          test "$(curl -s -o /dev/null -w '%{http_code}' --cacert nginx/certs/localhost.pem https://localhost/metrics)" = "404"
+          # Por dentro (diretamente na web): disponível
+          docker compose exec -T web python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())" \
+            | grep -q '^futebol_last_successful_sync_timestamp_seconds'
+
       - name: HTTP redireciona para HTTPS
         run: |
           curl --silent --head http://localhost | grep -q "301"

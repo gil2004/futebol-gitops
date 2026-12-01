@@ -42,3 +42,23 @@ def test_cabecalhos_de_seguranca() -> None:
 def test_documentacao_da_api_desligada() -> None:
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
+
+
+def test_metrics_formato_prometheus(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("futebol.web._last_sync_timestamp", lambda: 1764590400.0)
+    client.get("/healthz")
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert "text/plain" in response.headers["content-type"]
+    assert 'http_requests_total{method="GET",route="/healthz",status="200"}' in response.text
+    assert "futebol_last_successful_sync_timestamp_seconds" in response.text
+
+
+def test_rotas_desconhecidas_nao_criam_series_novas() -> None:
+    client.get("/nao-existe-123")
+
+    response = client.get("/metrics")
+
+    assert "/nao-existe-123" not in response.text  # agrupado em route="outra"
