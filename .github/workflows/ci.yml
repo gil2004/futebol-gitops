@@ -173,6 +173,13 @@ jobs:
             psql -U futebol -d futebol -tAc "SELECT version_num FROM alembic_version" \
             | grep -E '^[0-9a-f]{12}$'
 
+      - name: Páginas respondem com cabeçalhos de segurança
+        run: |
+          curl -fsS --cacert nginx/certs/localhost.pem https://localhost/ | grep -q "Primeira Liga"
+          curl -fsS --cacert nginx/certs/localhost.pem https://localhost/classificacao | grep -q "Classificação"
+          curl -fsS --cacert nginx/certs/localhost.pem -o /dev/null https://localhost/static/pico.min.css
+          curl -fsSI --cacert nginx/certs/localhost.pem https://localhost/ | grep -qi "content-security-policy"
+
       - name: HTTP redireciona para HTTPS
         run: |
           curl --silent --head http://localhost | grep -q "301"

@@ -28,3 +28,16 @@ def test_readyz_503_quando_bd_em_baixo(monkeypatch: pytest.MonkeyPatch) -> None:
     response = client.get("/readyz")
 
     assert response.status_code == 503
+
+def test_cabecalhos_de_seguranca() -> None:
+    response = client.get("/healthz")
+
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert "Strict-Transport-Security" not in response.headers  # HSTS só nos servidores
+
+
+def test_documentacao_da_api_desligada() -> None:
+    assert client.get("/docs").status_code == 404
+    assert client.get("/openapi.json").status_code == 404

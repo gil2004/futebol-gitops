@@ -1,13 +1,13 @@
 """Aplicação web (FastAPI): páginas, /healthz e /readyz."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -26,6 +26,17 @@ templates.env.filters["hora"] = hora
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
+# Instruções de segurança enviadas ao browser em TODAS as respostas.
+# img-src aceita "data:" porque o Pico.css desenha alguns ícones com SVG embutido.
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; img-src 'self' data:; base-uri 'self'; "
+        "form-action 'self'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -34,8 +45,25 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Futebol", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="Futebol",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url=None,  # sem documentação pública da API: menos superfície de ataque
+    redoc_url=None,
+    openapi_url=None,
+)
 app.mount("/static", StaticFiles(directory=PACKAGE_DIR / "static"), name="static")
+
+
+@app.middleware("http")
+async def security_headers(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Acrescenta os cabeçalhos de segurança a todas as respostas."""
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
 
 
 @app.get("/", response_class=HTMLResponse)
