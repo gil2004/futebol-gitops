@@ -29,6 +29,7 @@ def test_readyz_503_quando_bd_em_baixo(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert response.status_code == 503
 
+
 def test_cabecalhos_de_seguranca() -> None:
     response = client.get("/healthz")
 
