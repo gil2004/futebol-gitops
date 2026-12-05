@@ -16,7 +16,7 @@ x-app: &app
 
 services:
   db:
-    image: postgres:17@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c
+    image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     environment:
       POSTGRES_DB: futebol
       POSTGRES_USER: futebol
