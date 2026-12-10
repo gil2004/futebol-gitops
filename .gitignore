@@ -15,10 +15,12 @@ __pycache__/
 htmlcov/
 
 # Terraform (fases 3 e 7)
-.terraform/
+# Terraform
+**/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfvars
+crash.log
 
 # Editores / SO
 .vscode/
