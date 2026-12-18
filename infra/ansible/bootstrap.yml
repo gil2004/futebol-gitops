@@ -1,0 +1,45 @@
+---
+- name: Preparar o servidor (utilizador administrador)
+  hosts: futebol
+  become: true
+
+  vars:
+    admin_user: gil
+    admin_pubkey: "{{ lookup('file', '~/.ssh/futebol_contabo.pub') }}"
+
+  tasks:
+    - name: Criar o utilizador administrador
+      ansible.builtin.user:
+        name: "{{ admin_user }}"
+        groups: sudo
+        append: true
+        shell: /bin/bash
+
+    - name: Instalar a chave pública do administrador
+      ansible.posix.authorized_key:
+        user: "{{ admin_user }}"
+        key: "{{ admin_pubkey }}"
+
+    - name: Permitir sudo sem palavra-passe
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/90-{{ admin_user }}"
+        content: "{{ admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+    - name: Endurecer o SSH (sem root e sem palavra-passe)
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-hardening.conf
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+        mode: "0644"
+        validate: "sshd -t -f %s"
+      notify: Reiniciar o SSH
+
+  handlers:
+    - name: Reiniciar o SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
