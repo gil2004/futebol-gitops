@@ -30,6 +30,15 @@
         dest: /root/k3s-install.sh
         mode: "0700"
 
+    - name: Permitir na firewall o tráfego das redes internas do k3s
+      community.general.ufw:
+        rule: allow
+        from_ip: "{{ item }}"
+        comment: "k3s"
+      loop:
+        - 10.42.0.0/16   # pods
+        - 10.43.0.0/16   # services
+
     - name: Instalar o k3s na versão fixa
       ansible.builtin.command: /root/k3s-install.sh
       environment:
