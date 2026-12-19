@@ -72,8 +72,30 @@
       community.general.ufw:
         state: enabled
 
+    - name: Instalar as atualizações automáticas
+      ansible.builtin.apt:
+        name: unattended-upgrades
+        state: present
+
+    - name: Ligar as atualizações automáticas diárias
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        mode: "0644"
+
+    - name: Reiniciar de madrugada quando uma atualização o exigir
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/52unattended-upgrades-local
+        content: |
+          Unattended-Upgrade::Automatic-Reboot "true";
+          Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+        mode: "0644"
+
   handlers:
     - name: Reiniciar o SSH
       ansible.builtin.service:
         name: ssh
         state: restarted
+
